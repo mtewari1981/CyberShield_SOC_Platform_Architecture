@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield SOC Integration Platform — Architecture Framework</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#fff;color:#1a1a2e;font-size:12pt;line-height:1.6}
+  .page{max-width:850px;margin:0 auto;padding:40px 50px}
+  .cover{text-align:center;padding:80px 40px;border-bottom:3px solid #1a1a2e;margin-bottom:40px}
+  .cover h1{font-size:26pt;font-weight:700;color:#1a1a2e;margin-bottom:8px}
+  .cover h2{font-size:14pt;font-weight:400;color:#374151;margin-bottom:24px}
+  .cover-meta{font-size:10pt;color:#6b7280;line-height:2}
+  .cover-badge{display:inline-block;background:#1a1a2e;color:#fff;padding:6px 18px;border-radius:4px;font-size:10pt;margin:16px 4px 0}
+  h1.section{font-size:16pt;font-weight:700;color:#1a1a2e;border-bottom:2px solid #1a1a2e;padding-bottom:6px;margin:32px 0 16px}
+  h2.sub{font-size:13pt;font-weight:700;color:#1d4ed8;margin:24px 0 10px}
+  h3.mini{font-size:11pt;font-weight:700;color:#374151;margin:16px 0 6px}
+  p{margin-bottom:10px;color:#374151}
+  .toc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:20px 28px;margin-bottom:32px}
+  .toc-title{font-size:12pt;font-weight:700;margin-bottom:12px;color:#1a1a2e}
+  .toc-item{display:flex;justify-content:space-between;padding:3px 0;font-size:10.5pt;color:#374151;border-bottom:1px dotted #e2e8f0}
+  .toc-item:last-child{border-bottom:none}
+  .toc-num{color:#1d4ed8;font-weight:700;min-width:24px}
+  .highlight-box{background:#eff6ff;border-left:4px solid #1d4ed8;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0}
+  .warning-box{background:#fff7ed;border-left:4px solid #f59e0b;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0}
+  .success-box{background:#f0fdf4;border-left:4px solid #16a34a;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0}
+  .danger-box{background:#fef2f2;border-left:4px solid #dc2626;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:10.5pt}
+  th{background:#1a1a2e;color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+  td{padding:9px 12px;border-bottom:1px solid #e2e8f0;color:#374151;vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .arch-diagram{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:24px;margin:20px 0;text-align:center}
+  .arch-layer{background:#fff;border:1.5px solid #94a3b8;border-radius:6px;padding:12px 16px;margin:8px 0;text-align:left}
+  .arch-layer-title{font-weight:700;font-size:10.5pt;color:#1a1a2e;margin-bottom:6px}
+  .arch-layer-items{display:flex;flex-wrap:wrap;gap:8px}
+  .arch-chip{background:#1d4ed8;color:#fff;padding:4px 12px;border-radius:99px;font-size:9pt;font-weight:500}
+  .arch-chip.green{background:#16a34a}
+  .arch-chip.orange{background:#d97706}
+  .arch-chip.red{background:#dc2626}
+  .arch-chip.purple{background:#7c3aed}
+  .arch-chip.gray{background:#64748b}
+  .arch-arrow{text-align:center;font-size:18pt;color:#94a3b8;margin:4px 0}
+  .phase-card{border:1px solid #e2e8f0;border-radius:8px;padding:16px 20px;margin:12px 0}
+  .phase-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .phase-num{width:36px;height:36px;border-radius:50%;background:#1a1a2e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13pt;flex-shrink:0}
+  .phase-title{font-size:12pt;font-weight:700;color:#1a1a2e}
+  .phase-timeline{font-size:9.5pt;color:#6b7280;margin-left:auto}
+  ul.styled{margin:8px 0 8px 20px}
+  ul.styled li{margin-bottom:5px;color:#374151;font-size:10.5pt}
+  .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .metric-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:14px;text-align:center}
+  .metric-num{font-size:20pt;font-weight:700;color:#1d4ed8}
+  .metric-label{font-size:9pt;color:#6b7280;margin-top:4px}
+  .integration-card{border:1px solid #e2e8f0;border-radius:8px;padding:14px 18px;margin:10px 0;display:flex;gap:16px;align-items:flex-start}
+  .int-icon{font-size:22pt;flex-shrink:0;width:40px;text-align:center}
+  .int-title{font-size:11pt;font-weight:700;color:#1a1a2e;margin-bottom:3px}
+  .int-desc{font-size:10pt;color:#4b5563}
+  .int-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .int-tag{font-size:8.5pt;padding:2px 8px;border-radius:99px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+  .footer{border-top:2px solid #1a1a2e;margin-top:48px;padding-top:16px;text-align:center;font-size:9pt;color:#6b7280}
+  .page-break{page-break-before:always;margin-top:40px}
+  @media print{
+    body{font-size:11pt}
+    .page{padding:20px 30px}
+    .arch-layer-items{gap:6px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- COVER -->
+<div class="cover">
+  <div style="font-size:10pt;color:#6b7280;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px">Architecture Framework Document</div>
+  <h1>CyberShield SOC Integration Platform</h1>
+  <h2>Unified Threat Detection, Log Correlation & Automated Incident Reporting<br>for Small & Mid-Size Healthcare and Critical Infrastructure Organizations</h2>
+  <div class="cover-meta">
+    Developed by: CyberShield Consulting<br>
+    Target Sectors: Healthcare · Energy & Utilities · Critical Infrastructure<br>
+    Framework Alignment: NIST CSF 2.0 · CISA Guidelines · NIST SP 800-61 · HIPAA Security Rule<br>
+    Document Version: 1.0 · April 2026
+  </div>
+  <div>
+    <span class="cover-badge">Stellar Cyber</span>
+    <span class="cover-badge">Proofpoint</span>
+    <span class="cover-badge">SentinelOne</span>
+    <span class="cover-badge">Fortinet</span>
+    <span class="cover-badge">NIST CSF 2.0</span>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<h1 class="section">1. Executive Summary</h1>
+
+<div class="highlight-box">
+  <strong>Mission:</strong> The CyberShield SOC Integration Platform is a free, open-architecture framework designed to give small and mid-size US healthcare and critical infrastructure organizations — those with no dedicated Security Operations Center (SOC) — enterprise-grade threat detection, log correlation, and automated incident reporting by unifying their existing security tools into a single, actionable intelligence platform.
+</div>
+
+<p>Small and mid-size organizations in healthcare and critical infrastructure represent the most vulnerable and most targeted segment of the US cybersecurity landscape. They operate critical systems — patient records, medical devices, power distribution controls, water treatment systems — but lack the budget, staff, and expertise to operate a traditional SOC. The result is that threats go undetected for an average of 207 days before discovery, and when breaches occur, recovery costs routinely exceed $4–10 million.</p>
+
+<p>The CyberShield SOC Integration Platform addresses this gap by providing a structured architecture for integrating four industry-leading security tools — Stellar Cyber, Proofpoint, SentinelOne, and Fortinet — into a unified detection and response workflow. The platform pulls alerts, logs, and telemetry from each source, applies cross-platform correlation logic to identify attack patterns invisible to any single tool, and generates automated, board-ready incident reports — all without requiring a full-time SOC analyst team.</p>
+
+<div class="metric-grid">
+  <div class="metric-card"><div class="metric-num">207</div><div class="metric-label">Avg days to detect breach without SOC</div></div>
+  <div class="metric-card"><div class="metric-num">500K+</div><div class="metric-label">Unfilled US cybersecurity jobs</div></div>
+  <div class="metric-card"><div class="metric-num">$10.9M</div><div class="metric-label">Avg cost of healthcare data breach</div></div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <div class="toc-item"><span><span class="toc-num">1.</span> Executive Summary</span><span>1</span></div>
+  <div class="toc-item"><span><span class="toc-num">2.</span> National Importance & Problem Statement</span><span>2</span></div>
+  <div class="toc-item"><span><span class="toc-num">3.</span> Platform Architecture Overview</span><span>3</span></div>
+  <div class="toc-item"><span><span class="toc-num">4.</span> Integrated Tool Capabilities</span><span>4</span></div>
+  <div class="toc-item"><span><span class="toc-num">5.</span> Log Correlation Engine</span><span>5</span></div>
+  <div class="toc-item"><span><span class="toc-num">6.</span> Threat Detection Rules</span><span>6</span></div>
+  <div class="toc-item"><span><span class="toc-num">7.</span> Automated Incident Reporting</span><span>7</span></div>
+  <div class="toc-item"><span><span class="toc-num">8.</span> Implementation Roadmap</span><span>8</span></div>
+  <div class="toc-item"><span><span class="toc-num">9.</span> NIST CSF Alignment</span><span>9</span></div>
+  <div class="toc-item"><span><span class="toc-num">10.</span> About CyberShield Consulting</span><span>10</span></div>
+</div>
+
+<!-- NATIONAL IMPORTANCE -->
+<div class="page-break"></div>
+<h1 class="section">2. National Importance & Problem Statement</h1>
+
+<h2 class="sub">2.1 The Critical Gap in US Cybersecurity</h2>
+<p>The United States federal government has explicitly identified cybersecurity in healthcare and critical infrastructure as a matter of national security. Executive Order 14028 (2021) and Executive Order 14144 (2025) mandate urgent improvements to US cybersecurity posture. CISA has designated 16 critical infrastructure sectors — including healthcare and energy — whose disruption would have a debilitating effect on national security, public health, and economic stability.</p>
+
+<div class="danger-box">
+  <strong>The documented problem:</strong> Small and mid-size organizations within these sectors — community hospitals, rural health clinics, municipal water authorities, regional power cooperatives — are specifically called out by CISA as the most vulnerable nodes in US critical infrastructure, yet they are the least equipped to defend themselves. They cannot afford enterprise SOC teams. They cannot recruit scarce cybersecurity talent. And yet they operate the systems that millions of Americans depend on for their lives and safety.
+</div>
+
+<h2 class="sub">2.2 Why Existing Solutions Fail This Segment</h2>
+<table>
+  <tr><th>Challenge</th><th>Current Reality for Small/Mid-Size Orgs</th><th>CyberShield Platform Solution</th></tr>
+  <tr><td>SOC staffing</td><td>Cannot afford 24/7 SOC analysts ($400K–$1M/yr)</td><td>Automated correlation reduces analyst dependency</td></tr>
+  <tr><td>Tool fragmentation</td><td>Multiple tools with no unified view</td><td>Single integrated dashboard across all tools</td></tr>
+  <tr><td>Alert fatigue</td><td>Hundreds of daily alerts with no prioritization</td><td>Correlation engine surfaces only actionable threats</td></tr>
+  <tr><td>Incident reporting</td><td>Manual, inconsistent, time-consuming</td><td>Automated board-ready reports in minutes</td></tr>
+  <tr><td>Compliance</td><td>HIPAA/NERC CIP reporting burden</td><td>Pre-mapped to regulatory requirements</td></tr>
+  <tr><td>Expertise</td><td>No in-house cybersecurity expertise</td><td>Guided remediation built into every alert</td></tr>
+</table>
+
+<!-- ARCHITECTURE -->
+<div class="page-break"></div>
+<h1 class="section">3. Platform Architecture Overview</h1>
+
+<h2 class="sub">3.1 High-Level Architecture</h2>
+<p>The CyberShield SOC Integration Platform operates across five architectural layers, from raw data ingestion through to executive reporting. Each layer is designed to function independently but delivers exponentially greater value when integrated end-to-end.</p>
+
+<div class="arch-diagram">
+  <div class="arch-layer">
+    <div class="arch-layer-title">Layer 1 — Data Sources (Security Tool Integrations)</div>
+    <div class="arch-layer-items">
+      <span class="arch-chip">Stellar Cyber XDR</span>
+      <span class="arch-chip green">SentinelOne EDR</span>
+      <span class="arch-chip orange">Proofpoint Email Security</span>
+      <span class="arch-chip red">Fortinet Firewall</span>
+    </div>
+  </div>
+  <div class="arch-arrow">↓</div>
+  <div class="arch-layer">
+    <div class="arch-layer-title">Layer 2 — Data Ingestion & Normalization</div>
+    <div class="arch-layer-items">
+      <span class="arch-chip gray">REST API Connectors</span>
+      <span class="arch-chip gray">Syslog / CEF / JSON Parsers</span>
+      <span class="arch-chip gray">Webhook Receivers</span>
+      <span class="arch-chip gray">Log Normalization Engine</span>
+    </div>
+  </div>
+  <div class="arch-arrow">↓</div>
+  <div class="arch-layer">
+    <div class="arch-layer-title">Layer 3 — Correlation & Detection Engine</div>
+    <div class="arch-layer-items">
+      <span class="arch-chip purple">Cross-Platform Correlation Rules</span>
+      <span class="arch-chip purple">MITRE ATT&CK Mapping</span>
+      <span class="arch-chip purple">Behavioral Anomaly Detection</span>
+      <span class="arch-chip purple">Threat Scoring Engine</span>
+    </div>
+  </div>
+  <div class="arch-arrow">↓</div>
+  <div class="arch-layer">
+    <div class="arch-layer-title">Layer 4 — Unified Dashboard & Alert Management</div>
+    <div class="arch-layer-items">
+      <span class="arch-chip">Real-Time Alert Feed</span>
+      <span class="arch-chip">Threat Timeline View</span>
+      <span class="arch-chip">Asset Risk Scoring</span>
+      <span class="arch-chip">Analyst Workflow</span>
+    </div>
+  </div>
+  <div class="arch-arrow">↓</div>
+  <div class="arch-layer">
+    <div class="arch-layer-title">Layer 5 — Automated Reporting & Compliance</div>
+    <div class="arch-layer-items">
+      <span class="arch-chip green">Executive Incident Reports</span>
+      <span class="arch-chip green">HIPAA Breach Notifications</span>
+      <span class="arch-chip green">NIST CSF Compliance Reports</span>
+      <span class="arch-chip green">Remediation Roadmaps</span>
+    </div>
+  </div>
+</div>
+
+<!-- INTEGRATED TOOLS -->
+<div class="page-break"></div>
+<h1 class="section">4. Integrated Tool Capabilities</h1>
+<p>The platform integrates four industry-leading security tools via their published REST APIs and log forwarding capabilities. Each tool contributes a distinct data stream to the unified correlation engine.</p>
+
+<div class="integration-card">
+  <div class="int-icon">⭐</div>
+  <div>
+    <div class="int-title">Stellar Cyber — Open XDR Platform</div>
+    <div class="int-desc">Stellar Cyber provides the foundational XDR (Extended Detection and Response) layer, ingesting telemetry from network, endpoint, cloud, and application sources. The platform pulls Stellar Cyber's normalized alert data, investigation timelines, and asset context via its REST API, feeding the correlation engine with enriched, multi-source threat intelligence.</div>
+    <div class="int-tags">
+      <span class="int-tag">REST API</span><span class="int-tag">XDR Alerts</span><span class="int-tag">Asset Context</span><span class="int-tag">Network Telemetry</span><span class="int-tag">UEBA</span>
+    </div>
+  </div>
+</div>
+
+<div class="integration-card">
+  <div class="int-icon">📧</div>
+  <div>
+    <div class="int-title">Proofpoint — Email Security & Threat Intelligence</div>
+    <div class="int-desc">Proofpoint is integrated via its SIEM API to pull email threat events, phishing detections, malicious URL clicks, attachment sandbox verdicts, and targeted attack (TAP) alerts. Email remains the #1 initial access vector in healthcare breaches — Proofpoint data feeds the correlation engine to link email-borne threats to subsequent endpoint and network activity.</div>
+    <div class="int-tags">
+      <span class="int-tag">SIEM API</span><span class="int-tag">Phishing Alerts</span><span class="int-tag">TAP Data</span><span class="int-tag">URL Defense</span><span class="int-tag">Attachment Verdicts</span>
+    </div>
+  </div>
+</div>
+
+<div class="integration-card">
+  <div class="int-icon">🛡️</div>
+  <div>
+    <div class="int-title">SentinelOne — Endpoint Detection & Response</div>
+    <div class="int-desc">SentinelOne EDR is integrated via its Management API to pull endpoint threat detections, behavioral AI alerts, ransomware rollback events, process execution chains, and device health status. SentinelOne provides the ground-truth view of what is actually executing on endpoints — critical for correlating email and network threats to real endpoint compromise.</div>
+    <div class="int-tags">
+      <span class="int-tag">Management API</span><span class="int-tag">EDR Alerts</span><span class="int-tag">Process Trees</span><span class="int-tag">Ransomware Detection</span><span class="int-tag">Device Health</span>
+    </div>
+  </div>
+</div>
+
+<div class="integration-card">
+  <div class="int-icon">🔥</div>
+  <div>
+    <div class="int-title">Fortinet FortiGate — Next-Generation Firewall</div>
+    <div class="int-desc">Fortinet firewall logs are ingested via Syslog/CEF forwarding and the FortiGate REST API, capturing network traffic flows, blocked connection attempts, IPS signatures, web filtering events, and VPN session data. Firewall data provides the network perimeter view — enabling correlation of external reconnaissance and intrusion attempts with internal endpoint and email activity.</div>
+    <div class="int-tags">
+      <span class="int-tag">Syslog/CEF</span><span class="int-tag">REST API</span><span class="int-tag">Traffic Flows</span><span class="int-tag">IPS Events</span><span class="int-tag">VPN Sessions</span>
+    </div>
+  </div>
+</div>
+
+<!-- CORRELATION ENGINE -->
+<div class="page-break"></div>
+<h1 class="section">5. Log Correlation Engine</h1>
+
+<h2 class="sub">5.1 How Correlation Works</h2>
+<p>The core innovation of the CyberShield platform is its cross-platform log correlation engine. Individual security tools see only their slice of an attack. The correlation engine links events across all four tools using shared indicators — IP addresses, user accounts, hostnames, file hashes, and timestamps — to reconstruct the full attack chain.</p>
+
+<div class="success-box">
+  <strong>Example correlation scenario — Ransomware attack chain:</strong><br>
+  <strong>Step 1:</strong> Proofpoint detects a phishing email with a malicious attachment delivered to nurse@hospital.org at 09:14 AM<br>
+  <strong>Step 2:</strong> SentinelOne detects a suspicious PowerShell execution on NURSE-WORKSTATION-04 at 09:17 AM<br>
+  <strong>Step 3:</strong> Fortinet logs an outbound connection to a known C2 IP from 192.168.1.44 at 09:19 AM<br>
+  <strong>Step 4:</strong> Stellar Cyber detects lateral movement from 192.168.1.44 to the EHR server at 09:23 AM<br>
+  <strong>Correlation result:</strong> Single HIGH-SEVERITY incident created, full attack timeline reconstructed, automated response actions triggered — all within 4 minutes of initial phishing delivery.
+</div>
+
+<h2 class="sub">5.2 Correlation Rule Categories</h2>
+<table>
+  <tr><th>Rule Category</th><th>Data Sources</th><th>Threat Detected</th><th>Severity</th></tr>
+  <tr><td>Phishing-to-Execution Chain</td><td>Proofpoint + SentinelOne</td><td>Email-delivered malware execution</td><td>Critical</td></tr>
+  <tr><td>Credential Stuffing</td><td>Fortinet + Stellar Cyber</td><td>Brute force + successful login from new geo</td><td>High</td></tr>
+  <tr><td>Lateral Movement</td><td>Stellar Cyber + Fortinet</td><td>Internal east-west traffic anomalies</td><td>High</td></tr>
+  <tr><td>Data Exfiltration</td><td>Fortinet + SentinelOne</td><td>Large outbound transfers + DLP alerts</td><td>Critical</td></tr>
+  <tr><td>Ransomware Precursor</td><td>SentinelOne + Stellar Cyber</td><td>Shadow copy deletion + file encryption start</td><td>Critical</td></tr>
+  <tr><td>Insider Threat</td><td>Stellar Cyber + Proofpoint</td><td>Abnormal data access + outbound email volume</td><td>High</td></tr>
+  <tr><td>C2 Beaconing</td><td>Fortinet + Stellar Cyber</td><td>Periodic outbound to threat intel IOCs</td><td>High</td></tr>
+  <tr><td>Vulnerable System Probe</td><td>Fortinet + Stellar Cyber</td><td>External port scan + known CVE targeting</td><td>Medium</td></tr>
+</table>
+
+<!-- AUTOMATED REPORTING -->
+<div class="page-break"></div>
+<h1 class="section">6. Threat Detection Rules</h1>
+
+<h2 class="sub">6.1 MITRE ATT&CK Aligned Detection</h2>
+<p>All detection rules are mapped to the MITRE ATT&CK framework, the industry-standard taxonomy of adversary tactics, techniques, and procedures (TTPs). This ensures detection coverage is comprehensive, systematic, and aligned with real-world threat actor behavior observed in healthcare and critical infrastructure attacks.</p>
+
+<table>
+  <tr><th>MITRE Tactic</th><th>Technique</th><th>Detecting Tool(s)</th><th>Alert Threshold</th></tr>
+  <tr><td>Initial Access</td><td>Spearphishing Attachment (T1566.001)</td><td>Proofpoint</td><td>Malicious attachment delivered</td></tr>
+  <tr><td>Execution</td><td>PowerShell (T1059.001)</td><td>SentinelOne</td><td>Encoded PS + network connection</td></tr>
+  <tr><td>Persistence</td><td>Scheduled Task (T1053.005)</td><td>SentinelOne + Stellar Cyber</td><td>New task + unsigned binary</td></tr>
+  <tr><td>Privilege Escalation</td><td>Valid Accounts (T1078)</td><td>Stellar Cyber</td><td>Admin login from new host</td></tr>
+  <tr><td>Defense Evasion</td><td>Indicator Removal (T1070)</td><td>SentinelOne</td><td>Log clearing detected</td></tr>
+  <tr><td>Lateral Movement</td><td>Remote Services (T1021)</td><td>Fortinet + Stellar Cyber</td><td>RDP/SMB from non-admin host</td></tr>
+  <tr><td>Collection</td><td>Data from Local System (T1005)</td><td>SentinelOne + Stellar Cyber</td><td>Mass file access anomaly</td></tr>
+  <tr><td>Exfiltration</td><td>Exfiltration Over C2 (T1041)</td><td>Fortinet</td><td>Outbound to IOC + large volume</td></tr>
+  <tr><td>Impact</td><td>Data Encrypted for Impact (T1486)</td><td>SentinelOne</td><td>Ransomware behavioral pattern</td></tr>
+</table>
+
+<h1 class="section">7. Automated Incident Reporting</h1>
+
+<h2 class="sub">7.1 Report Types Generated</h2>
+<p>The platform automatically generates four types of reports, each tailored to a specific audience and use case — eliminating the manual effort that typically takes analysts hours to complete after every incident.</p>
+
+<div class="integration-card">
+  <div class="int-icon">📊</div>
+  <div>
+    <div class="int-title">Executive Incident Summary</div>
+    <div class="int-desc">A non-technical, board-ready summary of what happened, what was affected, what actions were taken, and what the business impact was. Generated automatically within 30 minutes of incident closure. Includes risk rating, timeline, and recommended next steps for leadership.</div>
+  </div>
+</div>
+
+<div class="integration-card">
+  <div class="int-icon">🔬</div>
+  <div>
+    <div class="int-title">Technical Investigation Report</div>
+    <div class="int-desc">Full forensic timeline showing the correlated event chain across all four integrated tools. Includes IOCs (indicators of compromise), affected assets, attacker TTPs mapped to MITRE ATT&CK, and detailed remediation steps. Used by IT and security teams for containment and eradication.</div>
+  </div>
+</div>
+
+<div class="integration-card">
+  <div class="int-icon">⚖️</div>
+  <div>
+    <div class="int-title">HIPAA / Regulatory Breach Notification Report</div>
+    <div class="int-desc">Pre-formatted report aligned to HHS HIPAA breach notification requirements and NERC CIP incident reporting standards. Captures required fields including affected individual count, PHI categories involved, discovery date, and breach description — ready for submission to HHS Office for Civil Rights within the 60-day window.</div>
+  </div>
+</div>
+
+<div class="integration-card">
+  <div class="int-icon">🗺️</div>
+  <div>
+    <div class="int-title">Post-Incident Remediation Roadmap</div>
+    <div class="int-desc">Automatically generated 30/60/90-day remediation plan based on the specific gaps exploited during the incident. Prioritizes actions by risk reduction impact and maps each recommendation to a NIST CSF control — giving organizations a structured path to prevent recurrence.</div>
+  </div>
+</div>
+
+<!-- IMPLEMENTATION ROADMAP -->
+<div class="page-break"></div>
+<h1 class="section">8. Implementation Roadmap</h1>
+
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-num">1</div>
+    <div class="phase-title">Foundation — API Connectivity & Data Ingestion</div>
+    <div class="phase-timeline">Months 1–3</div>
+  </div>
+  <ul class="styled">
+    <li>Establish API connections to Stellar Cyber, Proofpoint, SentinelOne, and Fortinet</li>
+    <li>Build log normalization engine to standardize event formats across all four sources</li>
+    <li>Deploy unified data store (Elasticsearch or equivalent) for cross-platform querying</li>
+    <li>Validate data completeness and integrity from each integration</li>
+    <li>Build initial unified alert dashboard with raw feed from all sources</li>
+  </ul>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-num">2</div>
+    <div class="phase-title">Correlation Engine — Detection Rules & Threat Scoring</div>
+    <div class="phase-timeline">Months 3–6</div>
+  </div>
+  <ul class="styled">
+    <li>Implement cross-platform correlation rules (Phase 1: top 8 rule categories)</li>
+    <li>Map all detection rules to MITRE ATT&CK framework</li>
+    <li>Build threat scoring engine that weights alerts by severity, asset criticality, and context</li>
+    <li>Tune false positive rates through initial pilot deployments</li>
+    <li>Validate correlation accuracy against known attack simulation scenarios</li>
+  </ul>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-num">3</div>
+    <div class="phase-title">Automated Reporting — Incident Report Generation</div>
+    <div class="phase-timeline">Months 6–9</div>
+  </div>
+  <ul class="styled">
+    <li>Build automated executive incident summary generation engine</li>
+    <li>Develop HIPAA and NERC CIP compliant regulatory report templates</li>
+    <li>Implement post-incident remediation roadmap generator</li>
+    <li>Build PDF export and email delivery capability for all report types</li>
+    <li>Integrate report scheduling for weekly/monthly security posture summaries</li>
+  </ul>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-num">4</div>
+    <div class="phase-title">Pilot Deployment & Public Release</div>
+    <div class="phase-timeline">Months 9–12</div>
+  </div>
+  <ul class="styled">
+    <li>Deploy platform with 2–3 US healthcare or critical infrastructure pilot organizations</li>
+    <li>Collect feedback and refine correlation rules based on real-world data</li>
+    <li>Publish open-source framework components on GitHub for community contribution</li>
+    <li>Release platform documentation, deployment guides, and API integration guides</li>
+    <li>Present findings at US cybersecurity conference (HIMSS, ISACA, RSA)</li>
+  </ul>
+</div>
+
+<!-- NIST CSF ALIGNMENT -->
+<div class="page-break"></div>
+<h1 class="section">9. NIST CSF 2.0 Alignment</h1>
+<p>Every component of the CyberShield SOC Integration Platform is mapped to the NIST Cybersecurity Framework 2.0 — ensuring that organizations using the platform can demonstrate measurable progress against the framework that US federal agencies and CISA recommend for all critical infrastructure organizations.</p>
+
+<table>
+  <tr><th>NIST CSF Function</th><th>Platform Capability</th><th>Tools Contributing</th></tr>
+  <tr><td><strong>Govern (GV)</strong></td><td>Risk posture dashboard, compliance reporting, policy enforcement tracking</td><td>All sources</td></tr>
+  <tr><td><strong>Identify (ID)</strong></td><td>Asset inventory from endpoint and network telemetry, vulnerability context</td><td>SentinelOne, Stellar Cyber, Fortinet</td></tr>
+  <tr><td><strong>Protect (PR)</strong></td><td>Email threat blocking, endpoint protection, firewall policy enforcement</td><td>Proofpoint, SentinelOne, Fortinet</td></tr>
+  <tr><td><strong>Detect (DE)</strong></td><td>Cross-platform threat detection, behavioral anomaly detection, 24/7 monitoring</td><td>All sources via correlation engine</td></tr>
+  <tr><td><strong>Respond (RS)</strong></td><td>Automated incident creation, response workflow, regulatory notification reports</td><td>All sources + reporting engine</td></tr>
+  <tr><td><strong>Recover (RC)</strong></td><td>Post-incident remediation roadmaps, lessons learned documentation</td><td>Reporting engine</td></tr>
+</table>
+
+<!-- ABOUT -->
+<h1 class="section">10. About CyberShield Consulting</h1>
+
+<p>CyberShield Consulting is an independent cybersecurity advisory and consulting practice specializing in healthcare and critical infrastructure security. With over 18 years of hands-on experience spanning SOC operations, incident response, cloud security architecture, NIST/FedRAMP compliance, and vCISO advisory services, CyberShield delivers enterprise-grade cybersecurity expertise to organizations that need it most.</p>
+
+<div class="highlight-box">
+  <strong>Core competencies:</strong> SOC Operations · Incident Response · Cloud Security (AWS/GCP/Azure) · NIST CSF & SP 800-53 · FedRAMP Compliance · SIEM/EDR Deployment · vCISO Advisory · Threat Hunting · API Security · Identity & Access Management
+</div>
+
+<p>CyberShield's free public tools — including the NIST CSF Risk Assessment Tool and the SOC Integration Platform framework — are made available at no cost to US healthcare and critical infrastructure organizations as part of a commitment to strengthening national cybersecurity resilience in the sectors that need it most.</p>
+
+<div class="success-box">
+  <strong>Certifications:</strong> GFACT (GIAC Foundational Cybersecurity Technologies) · GSEC (GIAC Security Essentials) · GCIH (GIAC Certified Incident Handler) · Bachelor of Science, Computer Engineering, University of Ottawa
+</div>
+
+<div class="footer">
+  <p>CyberShield Consulting · CyberShield SOC Integration Platform — Architecture Framework v1.0 · April 2026</p>
+  <p style="margin-top:6px">This document is published for informational and public benefit purposes. Framework components will be released as open-source on GitHub.</p>
+  <p style="margin-top:6px">Aligned with: NIST CSF 2.0 · CISA Critical Infrastructure Guidance · NIST SP 800-61 · HIPAA Security Rule · MITRE ATT&CK</p>
+</div>
+
+</div>
+</body>
+</html>
